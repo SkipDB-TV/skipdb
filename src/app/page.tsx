@@ -6,6 +6,10 @@ import { SearchBox } from "@/components/SearchBox";
 import { SEGMENT_ORDER, SEGMENT_META } from "@/lib/segment-types";
 import { ApiDemo } from "@/components/ApiDemo";
 
+// The stats are a full count over titles + segments — cache the page and
+// refresh it at most every 10 minutes instead of on every visit/prefetch.
+export const revalidate = 600;
+
 async function getHomeStats() {
   const [row] = await db
     .select({

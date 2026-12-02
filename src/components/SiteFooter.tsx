@@ -34,7 +34,7 @@ export function SiteFooter() {
             <Link href="/data" className="block hover:text-white">
               Data dump
             </Link>
-            <Link href="/search" className="block hover:text-white">
+            <Link href="/search" className="block hover:text-white" prefetch={false}>
               Browse titles
             </Link>
             <Link href="/about" className="block hover:text-white">

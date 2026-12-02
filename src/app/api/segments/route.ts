@@ -20,11 +20,12 @@ export function OPTIONS() {
 }
 
 // --- Read (open, rate-limited) ---
+// Reads on the website host are redirected to the API host in next.config.mjs.
 export async function GET(req: Request) {
+  const url = new URL(req.url);
   const rl = rateLimit(`read:${clientIp(req)}`, config.limits.readPerMinute);
   if (!rl.ok) return apiError("Rate limit exceeded", 429, { retry_after_s: 0 });
 
-  const url = new URL(req.url);
   const imdbId = url.searchParams.get("imdb_id")?.toLowerCase();
   if (!imdbId || !/^tt\d{6,10}$/.test(imdbId))
     return apiError("imdb_id is required (e.g. tt0903747)", 400);

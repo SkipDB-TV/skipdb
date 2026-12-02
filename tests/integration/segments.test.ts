@@ -40,6 +40,30 @@ describe("segment submission", () => {
     expect(episode.status).toBe(201);
   });
 
+  it("redirects reads on the website host to the API host, but not writes", async () => {
+    const read = await request(BASE_URL)
+      .get("/api/segments?imdb_id=tt0903747&season=1&episode=2")
+      .set("Host", "skipdb.tv")
+      .redirects(0);
+    expect(read.status).toBe(308);
+    expect(read.headers.location).toBe(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/segments?imdb_id=tt0903747&season=1&episode=2`,
+    );
+
+    // Submissions still reach the app (401 here: no credentials).
+    const write = await request(BASE_URL)
+      .post("/api/segments")
+      .set("Host", "skipdb.tv")
+      .send({});
+    expect(write.status).toBe(401);
+
+    // Other hosts (e.g. local dev) are served directly.
+    const local = await request(BASE_URL)
+      .get("/api/segments?imdb_id=tt0903747&season=1&episode=2")
+      .redirects(0);
+    expect(local.status).toBe(200);
+  });
+
   it("rejects an end time before the start time", async () => {
     const key = await createApiKey();
     const res = await request(BASE_URL)

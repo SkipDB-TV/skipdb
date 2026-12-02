@@ -64,3 +64,17 @@ describe("POST /api/login", () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe("GET /api/auth/session", () => {
+  // The site nav reads this in the browser (pages are static), so it must
+  // carry the role used to show staff links.
+  it("returns the signed-in user's role", async () => {
+    const agent = request.agent(BASE_URL);
+    await agent
+      .post("/api/register")
+      .send({ email: uniqueEmail(), password: TEST_PASSWORD });
+    const res = await agent.get("/api/auth/session");
+    expect(res.status).toBe(200);
+    expect(res.body.user.role).toBe("user");
+  });
+});

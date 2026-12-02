@@ -30,7 +30,9 @@ export function SeasonTabs({
   // Group episodes by season once.
   const bySeasonMap = new Map<number, EpisodeCoverage[]>();
   for (const ep of episodes) {
-    if (ep.season == null) continue;
+    // A season without an episode number (bad submission data) has no page to
+    // link to — it would produce /title/…/1/null.
+    if (ep.season == null || ep.episode == null) continue;
     const arr = bySeasonMap.get(ep.season) ?? [];
     arr.push(ep);
     bySeasonMap.set(ep.season, arr);
