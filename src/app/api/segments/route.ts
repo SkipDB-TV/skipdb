@@ -12,6 +12,7 @@ import { approveConfirmedPeers, reviewSubmission } from "@/lib/review";
 import { ensureTitle } from "@/lib/titles";
 import { rateLimit, rateLimitHeaders, clientIp } from "@/lib/rate-limit";
 import { config } from "@/lib/config";
+import { API_URL, BASE_URL } from "@/lib/urls";
 
 export const runtime = "nodejs";
 
@@ -20,10 +21,17 @@ export function OPTIONS() {
 }
 
 // --- Read (open, rate-limited) ---
-// Reads on the website host are redirected to the API host in next.config.mjs.
+// Reads on the website host are redirected to the API host in next.config.mjs,
+// except the site's own API modal. Anything still reaching here on a host other
+// than API_URL is rate limited harder and told where the real API is — visible
+// to anyone copying the request from devtools (the modal hides it).
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const rl = rateLimit(`read:${clientIp(req)}`, config.limits.readPerMinute);
+  const apiHost = new URL(API_URL).host;
+  const onSiteHost = (req.headers.get("host") ?? url.host) !== apiHost;
+  const rl = onSiteHost
+    ? rateLimit(`read-site:${clientIp(req)}`, config.limits.siteReadPerMinute)
+    : rateLimit(`read:${clientIp(req)}`, config.limits.readPerMinute);
   if (!rl.ok) return apiError("Rate limit exceeded", 429, { retry_after_s: 0 });
 
   const imdbId = url.searchParams.get("imdb_id")?.toLowerCase();
@@ -77,6 +85,10 @@ export async function GET(req: Request) {
 
   return json(
     {
+      ...(onSiteHost && {
+        notice: `This is the SkipDB website's internal endpoint, rate limited to ${config.limits.siteReadPerMinute} requests/minute and subject to change. For apps and production use, call ${API_URL}/api/segments instead (see ${BASE_URL}/docs).`,
+        api_url: `${API_URL}/api/segments${url.search}`,
+      }),
       imdb_id: imdbId,
       season,
       episode,

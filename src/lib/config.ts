@@ -66,6 +66,9 @@ export const config = {
     outroEndThresholdMs: 10_000,
     // Read/write rate limits (requests per window).
     readPerMinute: 120,
+    // Reads served by the website host rather than API_URL: only the site's
+    // own "View API response" modal should land here, so keep it tight.
+    siteReadPerMinute: 20,
     writePerMinute: 30,
     // Tighter limit for endpoints that proxy a third-party metadata provider
     // (TMDB/TVDB), to protect the shared server API key from abuse.

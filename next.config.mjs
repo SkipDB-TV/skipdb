@@ -4,6 +4,9 @@
 // carry ?imdb_id=; the site's own submissions (POST, JSON body) don't, so they
 // still reach the app with their session cookie. (Browser apps on other sites
 // can't follow it — no CORS headers on redirects — and should use API_URL.)
+// The site's own "View API response" modal sends LIVE_HEADER to keep reading
+// the live database here.
+const LIVE_HEADER = "x-skipdb-live";
 const SITE_HOSTS = ["skipdb.tv", "www.skipdb.tv"];
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "https://api.skipdb.tv";
 
@@ -16,6 +19,7 @@ const nextConfig = {
         { type: "host", value: host },
         { type: "query", key: "imdb_id" },
       ],
+      missing: [{ type: "header", key: LIVE_HEADER }],
       destination: `${API_URL}/api/segments`,
       permanent: true,
     }));

@@ -57,11 +57,25 @@ describe("segment submission", () => {
       .send({});
     expect(write.status).toBe(401);
 
+    // The site's own live API modal is exempt.
+    const modal = await request(BASE_URL)
+      .get("/api/segments?imdb_id=tt0903747&season=1&episode=2")
+      .set("Host", "skipdb.tv")
+      .set("x-skipdb-live", "1")
+      .redirects(0);
+    expect(modal.status).toBe(200);
+    // …but is told (in devtools) to use the API host for real apps.
+    expect(modal.body.notice).toMatch(/internal endpoint/);
+    expect(modal.body.api_url).toBe(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/segments?imdb_id=tt0903747&season=1&episode=2`,
+    );
+
     // Other hosts (e.g. local dev) are served directly.
     const local = await request(BASE_URL)
       .get("/api/segments?imdb_id=tt0903747&season=1&episode=2")
       .redirects(0);
     expect(local.status).toBe(200);
+    expect(local.body.notice).toBeUndefined();
   });
 
   it("rejects an end time before the start time", async () => {

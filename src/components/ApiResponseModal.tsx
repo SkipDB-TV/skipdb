@@ -41,9 +41,17 @@ export function ApiResponseModal({
     // this app's own 30s CDN cache without making the component impure.
     const separator = liveUrlBase.includes("?") ? "&" : "?";
     const liveUrl = `${liveUrlBase}${separator}_=${Date.now()}`;
-    fetch(liveUrl, { cache: "no-store" })
+    // The header exempts this request from next.config's redirect of site-host
+    // reads to the API host, so the modal keeps showing live data.
+    fetch(liveUrl, { cache: "no-store", headers: { "x-skipdb-live": "1" } })
       .then((r) => r.json())
-      .then((data) => setResult(JSON.stringify(data, null, 2)))
+      .then((data) => {
+        // The site-host response carries a "use API_URL instead" notice for
+        // developers reading it in devtools; the modal shows what the public
+        // API returns, so leave it out here.
+        const { notice, api_url, ...publicResponse } = data;
+        setResult(JSON.stringify(publicResponse, null, 2));
+      })
       .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [liveUrlBase]);
