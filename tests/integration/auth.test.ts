@@ -78,3 +78,14 @@ describe("GET /api/auth/session", () => {
     expect(res.body.user.role).toBe("user");
   });
 });
+
+describe("GET /robots.txt", () => {
+  it("keeps Meta's crawlers off episode pages but not titles", async () => {
+    const res = await request(BASE_URL).get("/robots.txt");
+    expect(res.status).toBe(200);
+    const metaGroup = res.text.split(/\n\s*\n/).find((g) => g.includes("meta-webindexer"));
+    expect(metaGroup).toContain("User-Agent: meta-externalagent");
+    expect(metaGroup).toContain("Disallow: /title/*/");
+    expect(metaGroup).toContain("Allow: /");
+  });
+});
