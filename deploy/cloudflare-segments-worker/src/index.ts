@@ -110,10 +110,12 @@ export default {
       return handleSegments(url, env, ctx);
     }
 
-    // Everything else under /api → Vercel (writes, auth, submit, etc.)
+    // Everything else under /api → the app (writes, auth, submit, etc.), via
+    // the website host so it follows wherever the site is hosted (Vercel or
+    // self-hosted). This worker only routes api.skipdb.tv, so it can't loop.
     if (url.pathname.startsWith("/api/")) {
       const target = new URL(request.url);
-      target.hostname = "skipdb.vercel.app";
+      target.hostname = "skipdb.tv";
       return fetch(target.toString(), request);
     }
 
