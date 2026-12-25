@@ -9,6 +9,9 @@ routes = [
 
 [observability]
 enabled = true
+# Log 1 in 100 requests. Logging every request ran past the plan's included
+# log events (~1M requests/day) and was billed per million.
+head_sampling_rate = 0.01
 
 [[d1_databases]]
 binding = "DB"
