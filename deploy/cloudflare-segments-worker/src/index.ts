@@ -11,10 +11,12 @@ const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-API-Key",
+  "Access-Control-Expose-Headers": "Retry-After",
 };
 
 interface Env {
   DB: D1Database;
+  READ_LIMITER: RateLimit;
 }
 
 // Per-colo edge cache TTL for raw episode data. The Cache API is free (unlike KV writes),
@@ -83,7 +85,9 @@ function segmentsResponse(
     },
     {
       headers: {
-        "Cache-Control": "public, s-maxage=30, stale-while-revalidate=300",
+        // For clients and their proxies — Cloudflare doesn't cache worker
+        // responses. The data only changes with the daily import.
+        "Cache-Control": `public, max-age=${CACHE_TTL_S}`,
         "Server-Timing": timing,
       },
     },
@@ -107,6 +111,7 @@ export default {
       (request.method === "GET" || request.method === "HEAD") &&
       url.pathname === "/api/segments"
     ) {
+      if (await isRateLimited(request, env)) return rateLimitedError();
       return handleSegments(url, env, ctx);
     }
 
@@ -122,6 +127,41 @@ export default {
     return apiError("Not found", 404);
   },
 };
+
+/** One key per client: the IPv4 address, or the /64 network for IPv6. */
+function clientKey(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  const [head, tail] = ip.split("::");
+  const groups = head ? head.split(":") : [];
+  if (tail !== undefined) {
+    const rest = tail ? tail.split(":") : [];
+    while (groups.length + rest.length < 8) groups.push("0");
+    groups.push(...rest);
+  }
+  return groups.slice(0, 4).join(":");
+}
+
+async function isRateLimited(request: Request, env: Env): Promise<boolean> {
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) return false;
+  try {
+    const { success } = await env.READ_LIMITER.limit({ key: clientKey(ip) });
+    return !success;
+  } catch {
+    return false; // never take reads down because the limiter failed
+  }
+}
+
+function rateLimitedError() {
+  return json(
+    {
+      error:
+        "Rate limit exceeded. Call the API from the viewer's device, or use the daily data dump for servers and bulk lookups: https://skipdb.tv/data",
+      retry_after_s: 60,
+    },
+    { status: 429, headers: { "Retry-After": "60", "Cache-Control": "no-store" } },
+  );
+}
 
 async function handleSegments(
   url: URL,

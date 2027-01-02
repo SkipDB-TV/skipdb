@@ -13,6 +13,15 @@ enabled = true
 # log events (~1M requests/day) and was billed per million.
 head_sampling_rate = 0.01
 
+# Segment reads per client IP. Approximate by design: counts sync loosely within
+# a Cloudflare location, so clients that reuse a connection are limited but ones
+# opening a new connection per request can exceed it.
+# Keep in step with readPerMinute in src/lib/config.ts (shown in docs).
+[[ratelimits]]
+name = "READ_LIMITER"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }
+
 [[d1_databases]]
 binding = "DB"
 database_name = "skipdb"
