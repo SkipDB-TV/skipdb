@@ -13,3 +13,5 @@ next-env.d.ts
 /import
 skipdb-dump.json
 .wrangler/
+.vercel
+.env*

@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+.next
+.next-test
+.git
+.env*
+!.env.example
+import
+tests
+deploy/**
+!deploy/cloudflare-segments-worker/package.json
+coverage
+*.log

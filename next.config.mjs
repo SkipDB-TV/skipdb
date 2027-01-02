@@ -28,6 +28,9 @@ const nextConfig = {
   // checkout — Next.js locks one dev server per distDir, so give the test
   // server a separate build output dir to avoid colliding with it.
   ...(process.env.SKIPDB_TEST_SERVER ? { distDir: ".next-test" } : {}),
+  // Self-contained server bundle for the Docker image (see Dockerfile). Off
+  // for Vercel, which packages the app its own way.
+  ...(process.env.SKIPDB_STANDALONE ? { output: "standalone" } : {}),
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "image.tmdb.org" },
