@@ -28,7 +28,7 @@ export function Brand({ size = "md" }: { size?: "md" | "lg" }) {
   }
 
   return (
-    <Link href="/" className="group inline-flex items-center gap-2">
+    <Link href="/" className="group inline-flex items-center gap-2" prefetch={false}>
       {inner}
     </Link>
   );

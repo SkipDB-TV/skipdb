@@ -28,16 +28,16 @@ export function SiteFooter() {
             <p className="text-xs uppercase tracking-wide text-slate-500">
               Project
             </p>
-            <Link href="/docs" className="block hover:text-white">
+            <Link href="/docs" className="block hover:text-white" prefetch={false}>
               API docs
             </Link>
-            <Link href="/data" className="block hover:text-white">
+            <Link href="/data" className="block hover:text-white" prefetch={false}>
               Data dump
             </Link>
             <Link href="/search" className="block hover:text-white" prefetch={false}>
               Browse titles
             </Link>
-            <Link href="/about" className="block hover:text-white">
+            <Link href="/about" className="block hover:text-white" prefetch={false}>
               About
             </Link>
             <a
@@ -53,10 +53,10 @@ export function SiteFooter() {
             <p className="text-xs uppercase tracking-wide text-slate-500">
               Legal
             </p>
-            <Link href="/terms" className="block hover:text-white">
+            <Link href="/terms" className="block hover:text-white" prefetch={false}>
               Submission terms
             </Link>
-            <Link href="/license" className="block hover:text-white">
+            <Link href="/license" className="block hover:text-white" prefetch={false}>
               Licenses
             </Link>
           </div>

@@ -65,6 +65,8 @@ export const config = {
      */
     outroEndThresholdMs: 10_000,
     // Read/write rate limits (requests per window).
+    // Keep readPerMinute in step with the worker's limit, which serves the
+    // public reads (deploy/cloudflare-segments-worker/wrangler.toml).
     readPerMinute: 120,
     // Reads served by the website host rather than API_URL: only the site's
     // own "View API response" modal should land here, so keep it tight.

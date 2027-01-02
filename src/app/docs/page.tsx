@@ -152,6 +152,42 @@ export default function DocsPage() {
         <span className="text-rose-300">*</span> are required.
       </p>
 
+      {/* ── Fair use ──────────────────────────────────────────────────── */}
+      <h2 className="mt-10 text-lg font-semibold text-white">
+        Apps, servers and bulk use
+      </h2>
+      <ul className="mt-3 max-w-2xl list-disc space-y-2 pl-4 text-sm text-slate-400">
+        <li>
+          <span className="text-white">Apps and websites:</span> call the API
+          from the viewer&apos;s device when they start watching. CORS is open,
+          so browsers can call it directly — send a plain request without custom
+          headers.
+        </li>
+        <li>
+          <span className="text-white">
+            Servers, library scanners and catalogue imports:
+          </span>{" "}
+          use the{" "}
+          <a href="/data" className="text-skip hover:underline">
+            data dump
+          </a>{" "}
+          instead and look episodes up locally. It&apos;s published daily, and
+          the API serves the same data.
+        </li>
+        <li>
+          <span className="text-white">Small proxies</span> are fine: cache
+          results for a day, including episodes with no segments, and send a{" "}
+          <span className="mono">User-Agent</span> with a contact link.
+        </li>
+        <li>
+          Segment reads are limited to {config.limits.readPerMinute} requests a
+          minute per IP address. Over that you get a{" "}
+          <span className="mono">429</span> with a{" "}
+          <span className="mono">Retry-After</span> header. Responses can be
+          cached for an hour.
+        </li>
+      </ul>
+
       {/* ── Segment types ─────────────────────────────────────────────── */}
       <h2 className="mt-10 text-lg font-semibold text-white">Segment types</h2>
       <p className="mt-1 max-w-2xl text-sm text-slate-400">

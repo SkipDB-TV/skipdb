@@ -24,13 +24,13 @@ export function SiteNav() {
           <Link href="/search" className="hover:text-white" prefetch={false}>
             Browse
           </Link>
-          <Link href="/docs" className="hover:text-white">
+          <Link href="/docs" className="hover:text-white" prefetch={false}>
             API
           </Link>
-          <Link href="/data" className="hover:text-white">
+          <Link href="/data" className="hover:text-white" prefetch={false}>
             Data
           </Link>
-          <Link href="/about" className="hover:text-white">
+          <Link href="/about" className="hover:text-white" prefetch={false}>
             About
           </Link>
           <StaffNavLinks />
